@@ -24,8 +24,8 @@ func line(_ s: String, _ size: CGFloat, _ col: UInt32, _ track: CGFloat) -> CTLi
   let a = [kCTFontAttributeName: CTFontCreateWithFontDescriptor(desc, size, nil), kCTForegroundColorAttributeName: c(col), kCTKernAttributeName: track] as CFDictionary
   return CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, s as CFString, a)!)
 }
-/// The O: a cat's head with eyes looking out of the hole. Centre (a, b), radius r. simple = for tiny icons.
-func cat(_ x: CGContext, _ a: CGFloat, _ b: CGFloat, _ r: CGFloat, simple: Bool = false) {
+/// The O: a cat's head with blank, thin oval eyes in the hole. Centre (a, b), radius r. The same at every size.
+func cat(_ x: CGContext, _ a: CGFloat, _ b: CGFloat, _ r: CGFloat) {
   func disc(_ px: CGFloat, _ py: CGFloat, _ rad: CGFloat, _ k: UInt32, _ sy: CGFloat = 1) {
     x.setFillColor(c(k)); x.fillEllipse(in: CGRect(x: px-rad, y: py-rad*sy, width: 2*rad, height: 2*rad*sy))
   }
@@ -34,10 +34,9 @@ func cat(_ x: CGContext, _ a: CGFloat, _ b: CGFloat, _ r: CGFloat, simple: Bool 
     x.move(to: P(a+s*r*0.915, b+r*0.10)); x.addLine(to: P(a+s*r*0.83, b+r*1.12)); x.addLine(to: P(a+s*r*0.20, b+r*0.88))
     x.closePath(); x.drawPath(using: .fillStroke)
   }
-  disc(a, b, r, orange); disc(a, b, r*(simple ? 0.70 : 0.66), ink)
+  disc(a, b, r, orange); disc(a, b, r*0.70, ink)
   for s in [CGFloat(-1), 1] {
-    if simple { disc(a+s*r*0.29, b, r*0.19, cream, 1.35) }
-    else { disc(a+s*r*0.27, b+r*0.02, r*0.17, cream, 1.2); disc(a+s*r*0.27+r*0.04, b+r*0.01, r*0.075, ink, 1.7) }
+    disc(a+s*r*0.27, b, r*0.13, cream, 2.1)
   }
 }
 /// Cat O + Neko, with GAMES spaced out to the same width as Neko. 773 x 336 layout.
@@ -52,10 +51,10 @@ func wordmark(_ x: CGContext, _ fg: UInt32) {
   let games = line("GAMES", 76, orange, (nb.width - plain.width)/4)
   x.textPosition = P(left - plain.minX, 32); CTLineDraw(games, x)
 }
-func icon(_ x: CGContext, _ s: CGFloat, background: Bool, simple: Bool) {
+func icon(_ x: CGContext, _ s: CGFloat, background: Bool) {
   if background { x.setFillColor(c(dark)); x.fill(CGRect(x: 0, y: 0, width: s, height: s)) }
   let r = s * (background ? 0.33 : 0.455)
-  cat(x, s/2, s/2 - r*0.095, r, simple: simple)
+  cat(x, s/2, s/2 - r*0.095, r)
 }
 
 for (name, fg) in [("oneko_GAMES", white), ("oneko_GAMES_on_light", ink)] {
@@ -64,11 +63,11 @@ for (name, fg) in [("oneko_GAMES", white), ("oneko_GAMES_on_light", ink)] {
   let p = CGContext(URL(fileURLWithPath: "res/logo/\(name).pdf") as CFURL, mediaBox: &box, nil)!
   p.beginPDFPage(nil); wordmark(p, fg); p.endPDFPage(); p.closePDF()
 }
-png("res/logo/logo_rect.png", 1024, 1024) { icon($0, 1024, background: true, simple: false) }
+png("res/logo/logo_rect.png", 1024, 1024) { icon($0, 1024, background: true) }
 for (n, s) in [("apple-touch-icon", 180), ("android-chrome-192x192", 192), ("android-chrome-512x512", 512)] {
-  png("res/icon/\(n).png", s, s) { icon($0, CGFloat(s), background: true, simple: false) }
+  png("res/icon/\(n).png", s, s) { icon($0, CGFloat(s), background: true) }
 }
-for s in [16, 32] { png("res/icon/favicon-\(s)x\(s).png", s, s) { icon($0, CGFloat(s), background: false, simple: true) } }
+for s in [16, 32] { png("res/icon/favicon-\(s)x\(s).png", s, s) { icon($0, CGFloat(s), background: false) } }
 
 // favicon.ico holds both small sizes as PNGs
 var head = Data([0, 0, 1, 0, 2, 0]), body = Data()
